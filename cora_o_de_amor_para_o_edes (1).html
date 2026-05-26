@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para o Edes com Amor</title>
+    <!-- Importando fontes elegantes do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CONFIGURAÇÃO DO CORPO DA PÁGINA */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            /* Um degradê suave e romântico de rosa para roxo claro */
+            background: linear-gradient(135deg, #ffe5ec 0%, #ffccd5 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden; /* Impede barras de rolagem durante a chuva de corações */
+            user-select: none; /* Evita que a pessoa selecione o texto sem querer ao clicar */
+        }
+
+        /* CONTAINER DO CORAÇÃO */
+        .heart-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            width: 200px;
+            cursor: pointer;
+        }
+
+        /* O CORAÇÃO EM CSS */
+        .heart {
+            background-color: #ff4d6d;
+            width: 100px;
+            height: 100px;
+            position: relative;
+            transform: rotate(-45deg);
+            /* Batida suave constante */
+            animation: pulse 1.4s infinite ease-in-out;
+            /* Brilho neon sutil atrás do coração */
+            filter: drop-shadow(0 10px 30px rgba(255, 77, 109, 0.6));
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        /* Cria as duas abas arredondadas do coração */
+        .heart::before,
+        .heart::after {
+            content: "";
+            background-color: #ff4d6d;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            position: absolute;
+        }
+
+        .heart::before {
+            top: -50px;
+            left: 0;
+        }
+
+        .heart::after {
+            top: 0;
+            left: 50px;
+        }
+
+        /* Efeito visual quando o mouse passa por cima */
+        .heart-container:hover .heart {
+            background-color: #ff758f;
+        }
+        .heart-container:hover .heart::before,
+        .heart-container:hover .heart::after {
+            background-color: #ff758f;
+        }
+
+        /* ANIMAÇÃO DA BATIDA CONSTANTE DO CORAÇÃO */
+        @keyframes pulse {
+            0% { transform: scale(1) rotate(-45deg); }
+            30% { transform: scale(1.15) rotate(-45deg); }
+            60% { transform: scale(1) rotate(-45deg); }
+            80% { transform: scale(1.08) rotate(-45deg); }
+            100% { transform: scale(1) rotate(-45deg); }
+        }
+
+        /* ANIMAÇÃO DE BATIDA RÁPIDA (quando clica) */
+        .heart.active {
+            animation: clickBeat 0.3s ease-out;
+        }
+
+        @keyframes clickBeat {
+            0% { transform: scale(1) rotate(-45deg); }
+            50% { transform: scale(1.3) rotate(-45deg); }
+            100% { transform: scale(1) rotate(-45deg); }
+        }
+
+        /* A MENSAGEM SECRETA */
+        .message {
+            margin-top: 50px;
+            font-family: 'Great Vibes', cursive;
+            font-size: 56px;
+            color: #ff4d6d;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            /* Transição suave para revelar o texto */
+            transition: opacity 1.5s ease, transform 1.5s ease;
+            pointer-events: none; /* Garante que o texto não atrapalhe os cliques na tela */
+        }
+
+        /* Classe que o JavaScript vai adicionar para revelar o texto */
+        .message.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* PARTÍCULAS (Mini corações que voam no clique) */
+        .particle {
+            position: absolute;
+            background-color: #ff758f;
+            transform: rotate(-45deg);
+            pointer-events: none;
+            animation: floatOut 1.2s forwards cubic-bezier(0.1, 0.8, 0.3, 1);
+        }
+
+        .particle::before,
+        .particle::after {
+            content: "";
+            background-color: #ff758f;
+            border-radius: 50%;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+        }
+
+        .particle::before {
+            top: -50%;
+            left: 0;
+        }
+
+        .particle::after {
+            top: 0;
+            left: 50%;
+        }
+
+        /* Animação que faz as partículas se espalharem e sumirem */
+        @keyframes floatOut {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1) rotate(-45deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--x), var(--y)) scale(0) rotate(var(--r));
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Estrutura Principal -->
+    <div class="heart-container" id="heartBox">
+        <div class="heart" id="mainHeart"></div>
+    </div>
+
+    <!-- Mensagem que começa invisível -->
+    <div class="message" id="loveMessage">Edes, eu te amo muito.</div>
+
+    <script>
+        const heartBox = document.getElementById('heartBox');
+        const mainHeart = document.getElementById('mainHeart');
+        const loveMessage = document.getElementById('loveMessage');
+
+        // Escuta o clique no coração
+        heartBox.addEventListener('click', (e) => {
+            // 1. Revela a mensagem romântica
+            loveMessage.classList.add('visible');
+
+            // 2. Dispara a batida forte do coração principal
+            mainHeart.classList.remove('active');
+            void mainHeart.offsetWidth; // Truque para reiniciar a animação no navegador
+            mainHeart.classList.add('active');
+
+            // Remove a classe de batida rápida após a animação acabar para voltar ao pulsar normal
+            setTimeout(() => {
+                mainHeart.classList.remove('active');
+            }, 300);
+
+            // 3. Cria a chuva de partículas (coraçõezinhos) na posição do clique
+            const clickX = e.clientX;
+            const clickY = e.clientY;
+
+            // Gera 15 corações menores flutuando em direções aleatórias
+            for (let i = 0; i < 15; i++) {
+                createHeartParticle(clickX, clickY);
+            }
+        });
+
+        // Função mágica para gerar os coraçõezinhos voando
+        function createHeartParticle(x, y) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+
+            // Define um tamanho aleatório para cada coraçãozinho
+            const size = Math.random() * 15 + 10; // entre 10px e 25px
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+
+            // Centraliza o nascimento da partícula exatamente onde o mouse clicou
+            particle.style.left = `${x - size/2}px`;
+            particle.style.top = `${y - size/2}px`;
+
+            // Define direções, distâncias e rotações aleatórias usando variáveis CSS
+            const destinationX = (Math.random() - 0.5) * 300; // voa para esquerda ou direita
+            const destinationY = (Math.random() - 0.5) * 300 - 100; // prioriza voar um pouco para cima
+            const rotation = (Math.random() - 0.5) * 180; // gira enquanto voa
+
+            particle.style.setProperty('--x', `${destinationX}px`);
+            particle.style.setProperty('--y', `${destinationY}px`);
+            particle.style.setProperty('--r', `${rotation}deg`);
+
+            // Cores levemente diferentes para dar mais dinamismo à chuva
+            const colors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffb3c1', '#fae0e4'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            particle.style.backgroundColor = randomColor;
+            // Altera a cor dos pseudo-elementos (as "orelhas" do coraçãozinho)
+            const style = document.createElement('style');
+            style.innerHTML = `
+                .particle::before, .particle::after {
+                    background-color: ${randomColor} !important;
+                }
+            `;
+            particle.appendChild(style);
+
+            document.body.appendChild(particle);
+
+            // Deleta o coraçãozinho da memória depois que a animação acaba para não travar o computador
+            setTimeout(() => {
+                particle.remove();
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
